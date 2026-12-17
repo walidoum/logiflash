@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LOGIFLASH 2026 : Opération Sauvetage Lean</title>
+  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="host-net.css?v=1" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP BAR ÉPURÉE (AUCUN ONGLET DECK / GUIDE) -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none">
+            <rect width="36" height="36" rx="10" fill="url(#brandGrad)"/>
+            <path d="M18 7L28 12.5V23.5L18 29L8 23.5V12.5L18 7Z" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M18 7V18M18 18L28 12.5M18 18L8 12.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M13.5 21L17 24L23 17" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="brandGrad" x1="0" y1="0" x2="36" y2="36">
+                <stop stop-color="#2563eb"/>
+                <stop offset="1" stop-color="#06b6d4"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>LOGIFLASH <span class="brand-year">2026</span></h1>
+          <p class="brand-sub">Opération Sauvetage Lean • Spécial Rush de Noël</p>
+        </div>
+      </div>
+
+      <div class="mission-progress-pill" aria-live="polite">
+        <span class="progress-dot" id="header-progress-dot"></span>
+        <span>Crises résolues :</span>
+        <strong id="header-solved-badge">0 / 4</strong>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="join-btn" id="btn-open-join" type="button" title="Afficher le QR code pour que les équipes rejoignent">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v1M14 20h1M17 17h4v4h-4"/></svg>
+          <span>Rejoindre</span>
+          <strong id="join-count">0</strong>
+        </button>
+        <button class="icon-btn" id="btn-mute" type="button" title="Activer / couper les sons (touche M)" aria-pressed="false">
+          <svg id="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-fullscreen" type="button" title="Mode plein écran vidéoprojecteur (touche F)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-reset-all" type="button" title="Réinitialiser la partie (crises et scores)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- ÉCRAN DE JEU ÉPURÉ (SANS KPI PENDANT LES 5 SCÉNARIOS)               -->
+    <!-- =================================================================== -->
+    <main class="main-content">
+      <!-- BARRE DE SÉLECTION DES 5 CRISES -->
+      <div class="crisis-selector-bar">
+        <div class="crisis-pills" id="crisis-pills" role="navigation" aria-label="Sélection des crises"></div>
+        <div class="stage-tools">
+          <button type="button" class="pill-toggle active" id="btn-toggle-hotspots" aria-pressed="true">
+            <span class="dot-indicator"></span>
+            Indices visuels
+          </button>
+        </div>
+      </div>
+
+      <!-- GRILLE PRINCIPALE PROJECTION : DIORAMA 16:9 + CONTRÔLE MISSION -->
+      <div class="stage-grid">
+        <!-- COLONNE GAUCHE : VISUEL 16:9 + HOTSPOTS -->
+        <div class="diorama-column">
+          <div class="diorama-frame" id="diorama-frame">
+            <img id="crisis-image" src="assets/crise_1_chaos.png?v=3" alt="Diorama 3D de l'entrepôt en crise" />
+
+            <div class="diorama-overlay-top">
+              <span class="crisis-status-badge" id="crisis-status-badge">
+                <span class="pulse-dot"></span>
+                <span id="crisis-status-text">CRISE ACTIVE • 1/4</span>
+              </span>
+              <span class="crisis-zone-chip" id="crisis-zone-chip">Zone Rayonnages</span>
+            </div>
+
+            <!-- HOTSPOTS LAYER -->
+            <div class="hotspots-layer" id="hotspots-layer"></div>
+
+            <!-- HOTSPOT CALLOUT POPOVER (ULTRA-COURT) -->
+            <div class="hotspot-callout hidden" id="hotspot-callout" role="status" aria-live="polite">
+              <div class="callout-header">
+                <span class="callout-badge">INDICE TERRAIN</span>
+                <button type="button" class="callout-close" id="callout-close" aria-label="Fermer l'indice">&times;</button>
+              </div>
+              <h4 id="callout-title"></h4>
+              <p id="callout-detail"></p>
+            </div>
+
+            <!-- PREV / NEXT ARROWS -->
+            <button type="button" class="stage-nav-btn stage-prev" id="btn-prev-crisis" aria-label="Crise précédente" title="Crise précédente (←)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <button type="button" class="stage-nav-btn stage-next" id="btn-next-crisis" aria-label="Crise suivante" title="Crise suivante (→)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- COLONNE DROITE : BRIEF, MINUTEUR & RÉVÉLATION SOLUTION -->
+        <aside class="control-column">
+          <div class="mission-card">
+            <div class="mission-header">
+              <span class="mission-eyebrow" id="mission-severity">Alerte Rouge</span>
+              <h2 id="mission-title">Crise 1 — Le Chaos du Stockage</h2>
+              <p class="mission-pitch" id="mission-pitch"></p>
+            </div>
+
+            <!-- MINUTEUR INTÉGRÉ -->
+            <div class="timer-widget" id="timer-widget">
+              <div class="timer-top">
+                <div class="timer-presets" role="group" aria-label="Durée du minuteur">
+                  <button type="button" class="preset-btn active" data-seconds="120">2 min</button>
+                  <button type="button" class="preset-btn" data-seconds="180">3 min</button>
+                </div>
+                <div class="timer-display" id="timer-display">02:00</div>
+                <div class="timer-controls">
+                  <button type="button" class="timer-btn primary" id="btn-timer-toggle" title="Démarrer / Pause (Espace)">
+                    <svg id="timer-icon-play" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                    <svg id="timer-icon-pause" class="hidden" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+                  </button>
+                  <button type="button" class="timer-btn" id="btn-timer-reset" title="Réinitialiser le minuteur">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="timer-progress-track">
+                <div class="timer-progress-fill" id="timer-progress-fill" style="width: 100%"></div>
+              </div>
+            </div>
+
+            <!-- ACTION RÉVÉLER LA SOLUTION -->
+            <div class="reveal-actions">
+              <div class="answers-status" id="answers-status"></div>
+              <button type="button" class="btn-reveal" id="btn-reveal-solution">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>
+                <span>Révéler la solution Lean</span>
+              </button>
+            </div>
+
+            <!-- PANNEAU SOLUTION RÉVÉLÉE -->
+            <div class="solution-panel hidden" id="solution-panel">
+              <div class="solution-block">
+                <h3 class="solution-heading">
+                  <span class="heading-dot red"></span>
+                  Gaspillages identifiés (3M)
+                </h3>
+                <ul class="wastes-list" id="solution-wastes"></ul>
+              </div>
+
+              <div class="solution-block">
+                <h3 class="solution-heading">
+                  <span class="heading-dot green"></span>
+                  Duo de cartes gagnantes
+                </h3>
+                <div class="winning-cards-row" id="winning-cards-row"></div>
+              </div>
+
+              <div class="solution-block" id="team-answers-block">
+                <h3 class="solution-heading">
+                  <span class="heading-dot blue"></span>
+                  Réponses des équipes
+                </h3>
+                <div class="team-answers" id="team-answers"></div>
+              </div>
+              <div class="solution-impact">
+                <h4>Comment l'entrepôt est sauvé :</h4>
+                <p id="solution-impact-text"></p>
+              </div>
+
+              <div class="solution-footer">
+                <button type="button" class="btn-ghost-sm" id="btn-hide-solution">Masquer / Rejouer</button>
+                <button type="button" class="btn-next-mission" id="btn-next-after-reveal">Crise suivante &rarr;</button>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- BARRE DE SCORE DES 5 GROUPES -->
+      <section class="scoreboard-dock" aria-label="Tableau des scores des 5 groupes">
+        <div class="scoreboard-label">
+          <span class="sb-eyebrow">SCORES DES ÉQUIPES</span>
+          <span class="sb-hint">Cliquez sur un nom pour le modifier</span>
+        </div>
+        <div class="teams-grid" id="teams-grid"></div>
+        <button type="button" class="btn-podium" id="btn-open-podium">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8m-4-4v4m-7-9h14l-1.5 5h-11L5 12z"/><path d="M6 12V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v6"/><path d="M18 7h2a2 2 0 0 1 0 4h-2M6 7H4a2 2 0 0 0 0 4h2"/></svg>
+          <span>Bilan &amp; Podium</span>
+        </button>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: BILAN FINAL (4 JAUGES KPI AVANT/APRÈS) + PODIUM CONFETTIS    -->
+  <!-- ===================================================================== -->
+  <dialog id="podium-dialog" class="modal-dialog podium-dialog" aria-labelledby="podium-modal-title">
+    <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+    <div class="modal-shell podium-shell">
+      <header class="modal-header">
+        <div>
+          <span class="modal-eyebrow" id="podium-eyebrow">CLÔTURE DE LA MISSION LOGIFLASH 2026</span>
+          <h2 id="podium-modal-title">Bilan Final de l'Entrepôt &amp; Podium</h2>
+        </div>
+        <button type="button" class="modal-close" data-close-dialog="podium-dialog" aria-label="Fermer">&times;</button>
+      </header>
+
+      <div class="modal-body podium-body">
+        <!-- 4 JAUGES KPI AVANT / APRÈS (AFFICHÉES UNIQUEMENT SUR L'ÉCRAN DE BILAN FINAL) -->
+        <section class="final-kpi-section" aria-label="Bilan Avant / Après de l'entrepôt">
+          <div class="final-kpi-header">
+            <h3>Transformation de l'entrepôt — Avant / Après</h3>
+            <span class="final-kpi-status" id="final-kpi-status">0 / 4 crises résolues</span>
+          </div>
+
+          <div class="kpi-ribbon final-kpi-grid">
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Lead Time moyen</span>
+                <span class="kpi-before">Avant : 72h</span>
+              </div>
+              <div class="kpi-value-row">
+                <strong class="kpi-value" id="kpi-leadtime-val">72h</strong>
+                <span class="kpi-trend" id="kpi-leadtime-delta">Cible : 14h</span>
+              </div>
+              <div class="kpi-bar-track">
+                <div class="kpi-bar-fill" id="kpi-leadtime-bar" style="width: 8%"></div>
+              </div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Taux d'erreur colis</span>
+                <span class="kpi-before">Avant : 18,0%</span>
+              </div>
+              <div class="kpi-value-row">
+                <strong class="kpi-value" id="kpi-error-val">18,0%</strong>
+                <span class="kpi-trend" id="kpi-error-delta">Cible : 0,5%</span>
+              </div>
+              <div class="kpi-bar-track">
+                <div class="kpi-bar-fill" id="kpi-error-bar" style="width: 8%"></div>
+              </div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Gaspillages (Muda)</span>
+                <span class="kpi-before">Avant : Critique</span>
+              </div>
+              <div class="kpi-value-row">
+                <strong class="kpi-value" id="kpi-muda-val">Critique</strong>
+                <span class="kpi-trend" id="kpi-muda-count">0/4 sauvées</span>
+              </div>
+              <div class="kpi-segments" id="kpi-muda-segments" aria-hidden="true">
+                <span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span>
+              </div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Santé / Stress équipe</span>
+                <span class="kpi-before">Avant : 32%</span>
+              </div>
+              <div class="kpi-value-row">
+                <strong class="kpi-value" id="kpi-health-val">32%</strong>
+                <span class="kpi-trend" id="kpi-health-delta">Cible : 94%</span>
+              </div>
+              <div class="kpi-bar-track">
+                <div class="kpi-bar-fill" id="kpi-health-bar" style="width: 32%"></div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- PODIUM DES 5 GROUPES -->
+        <section class="final-podium-section" aria-label="Podium des 5 groupes">
+          <div class="podium-stage" id="podium-stage"></div>
+          <div class="podium-rest" id="podium-rest"></div>
+        </section>
+
+        <div class="podium-actions">
+          <button type="button" class="btn-secondary" id="btn-more-confetti">Relancer les confettis</button>
+          <button type="button" class="btn-reveal" data-close-dialog="podium-dialog">Retour au jeu</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: ZOOM CARTE GAGNANTE (AU CLIC SUR UNE SOLUTION RÉVÉLÉE)       -->
+  <!-- ===================================================================== -->
+  <dialog id="card-zoom-dialog" class="modal-dialog card-zoom-dialog" aria-labelledby="card-zoom-title">
+    <div class="modal-shell card-zoom-shell">
+      <header class="modal-header">
+        <h2 id="card-zoom-title">Solution Lean</h2>
+        <button type="button" class="modal-close" data-close-dialog="card-zoom-dialog" aria-label="Fermer">&times;</button>
+      </header>
+      <div class="modal-body card-zoom-body" id="card-zoom-body"></div>
+    </div>
+  </dialog>
+
+  <!-- MODAL 3: REJOINDRE PAR QR CODE -->
+  <dialog id="join-dialog" class="modal-dialog join-dialog" aria-labelledby="join-title">
+    <div class="modal-shell join-shell">
+      <header class="modal-header">
+        <div>
+          <span class="modal-eyebrow">CONNEXION DES ÉQUIPES • 4G / 5G OU WI-FI</span>
+          <h2 id="join-title">Scannez pour rejoindre votre équipe</h2>
+        </div>
+        <button type="button" class="modal-close" data-close-dialog="join-dialog" aria-label="Fermer">&times;</button>
+      </header>
+      <div class="modal-body join-body">
+        <div class="join-qr-wrap">
+          <div class="join-qr" id="join-qr" aria-label="QR code de la partie"></div>
+          <div class="join-url" id="join-url"></div>
+        </div>
+        <div class="join-side">
+          <div class="join-code-box">
+            <span>Code de la partie</span>
+            <strong id="join-code">····</strong>
+          </div>
+          <ol class="join-steps">
+            <li>Scannez le QR code avec l'appareil photo</li>
+            <li>Entrez votre prénom et choisissez votre groupe</li>
+            <li>À chaque crise, votre équipe valide <strong>2 cartes Lean</strong></li>
+          </ol>
+          <div class="join-teams" id="join-teams"></div>
+          <div class="join-net" id="join-net"></div>
+          <button type="button" class="btn-reveal" data-close-dialog="join-dialog">C'est parti !</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="config.js?v=1"></script>
+  <script src="vendor/qrcode.js?v=1"></script>
+  <script src="net.js?v=1"></script>
+  <script src="data.js?v=3"></script>
+  <script src="app.js?v=4"></script>
+  <script src="host-net.js?v=1"></script>
+</body>
+</html>

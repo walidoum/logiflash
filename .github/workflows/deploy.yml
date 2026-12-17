@@ -1,0 +1,29 @@
+name: Publier le jeu
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+permissions: { contents: read, pages: write, id-token: write }
+concurrency: { group: pages, cancel-in-progress: true }
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.page.outputs.page_url }}' }
+    env:
+      SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      SUPABASE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - name: Écrire config.js (clé PUBLIQUE uniquement)
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_KEY" ]; then echo "::error::Variables SUPABASE_URL et SUPABASE_PUBLISHABLE_KEY manquantes (README)"; exit 1; fi
+          case "$SUPABASE_KEY" in sb_secret_*) echo "::error::Clé SECRÈTE détectée : utilisez la clé publishable."; exit 1;; esac
+          case "$SUPABASE_URL" in https://*.supabase.co) ;; *) echo "::error::URL Supabase inattendue"; exit 1;; esac
+          node -e 'require("fs").writeFileSync("web/config.js", "window.LOGIFLASH_CONFIG = " + JSON.stringify({ url: process.env.SUPABASE_URL, key: process.env.SUPABASE_KEY }) + ";\n")'
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: web }
+      - id: page
+        uses: actions/deploy-pages@v4
