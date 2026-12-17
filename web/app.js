@@ -756,7 +756,6 @@
     const openRestart = () => $("#restart-dialog").showModal();
     $("#btn-reset-all").addEventListener("click", openRestart);
     $("#btn-podium-restart").addEventListener("click", openRestart);
-    $("#btn-restart-same").addEventListener("click", () => restartGame(false));
     $("#btn-restart-new").addEventListener("click", () => restartGame(true));
 
     $("#btn-prev-crisis").addEventListener("click", () => selectCrisis(state.currentCrisisIdx - 1));

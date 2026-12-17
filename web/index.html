@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LOGIFLASH 2026 : Opération Sauvetage Lean</title>
   <link rel="stylesheet" href="styles.css?v=3" />
-  <link rel="stylesheet" href="host-net.css?v=2" />
+  <link rel="stylesheet" href="host-net.css?v=3" />
 </head>
 <body>
   <div class="app-shell">
@@ -323,15 +323,9 @@
         <button type="button" class="modal-close" data-close-dialog="restart-dialog" aria-label="Fermer">&times;</button>
       </header>
       <div class="modal-body restart-body">
-        <p>Les 4 crises, les scores, les réponses et le minuteur repartent de zéro.</p>
-        <button type="button" class="restart-choice" id="btn-restart-same">
-          <strong>Rejouer avec les mêmes équipes</strong>
-          <span>Les téléphones restent connectés, même QR code. Idéal pour refaire un tour.</span>
-        </button>
-        <button type="button" class="restart-choice" id="btn-restart-new">
-          <strong>Nouvelle partie, nouveau QR code</strong>
-          <span>Tout le monde doit rescanner. Pour une autre classe ou un autre groupe.</span>
-        </button>
+        <p>Tout repart de zéro : les 4 crises, les scores, le minuteur, <strong>et les équipes sont vidées</strong>.
+          Un nouveau QR code s'affiche : chaque joueur rescanne et rechoisit son groupe.</p>
+        <button type="button" class="btn-reveal restart-go" id="btn-restart-new">🔄 Nouvelle partie (équipes vides)</button>
         <button type="button" class="btn-secondary" data-close-dialog="restart-dialog">Annuler</button>
       </div>
     </div>
@@ -374,7 +368,7 @@
   <script src="vendor/qrcode.js?v=1"></script>
   <script src="net.js?v=1"></script>
   <script src="data.js?v=3"></script>
-  <script src="app.js?v=5"></script>
-  <script src="host-net.js?v=2"></script>
+  <script src="app.js?v=6"></script>
+  <script src="host-net.js?v=3"></script>
 </body>
 </html>

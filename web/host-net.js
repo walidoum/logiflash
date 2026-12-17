@@ -92,7 +92,9 @@
     const key = JSON.stringify(st);
     const send = withState && key !== lastPushed;
     try {
-      const r = await NET.rpc("lf_host_sync", { p_code: session.code, p_token: session.token, p_state: send ? st : null });
+      const mine = session;
+      const r = await NET.rpc("lf_host_sync", { p_code: mine.code, p_token: mine.token, p_state: send ? st : null });
+      if (mine !== session) return; // réponse d'une ancienne partie : on l'ignore
       if (send) { lastPushed = key; lastPushAt = Date.now(); }
       players = r.players || [];
       answers = r.answers || [];

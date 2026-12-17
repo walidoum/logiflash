@@ -65,3 +65,4 @@
 .restart-choice:hover { border-color: #06b6d4; background: var(--bg-card-hover); }
 .restart-choice strong { font-size: 17px; }
 .restart-choice span { font-size: 14px; color: var(--text-muted); }
+.restart-go { width: 100%; justify-content: center; }
