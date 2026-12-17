@@ -135,16 +135,24 @@
   }
 
   function cardTile(c, opts = {}) {
-    const k = cat(c.categoryKey);
     const idx = pick.indexOf(c.id);
     const classes = ["p-card", opts.selectable ? "selectable" : "", idx >= 0 && opts.selectable ? "on" : "", opts.good ? "good" : "", opts.bad ? "bad" : ""].join(" ");
-    return `<button type="button" class="${classes}" data-card="${c.id}" ${opts.selectable ? "" : "disabled"} style="--cc:${k.color};--cbg:${k.bg}" aria-pressed="${idx >= 0}">
-      <span class="p-card-badge">${esc(c.categoryBadge)}</span>
+    return `<button type="button" class="${classes}" data-card="${c.id}" ${opts.selectable ? "" : "disabled"} aria-pressed="${idx >= 0}">
       ${idx >= 0 && opts.selectable ? `<span class="p-card-num">${idx + 1}</span>` : ""}
       <span class="p-card-icon">${c.icon}</span>
       <strong class="p-card-title">${esc(c.title)}</strong>
       <span class="p-card-memo">${esc(c.memo)}</span>
     </button>`;
+  }
+
+  // Ordre mélangé, différent à chaque crise, mais identique pour tous les membres d'une même équipe.
+  function shuffled(crisisId) {
+    let h = 2166136261;
+    for (const ch of `${code}:${crisisId}:${me.team}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+    const rnd = () => { h += 0x6d2b79f5; let t = h; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const list = [...DATA.cards];
+    for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+    return list;
   }
 
   function timerChip(st) {
@@ -214,7 +222,7 @@
     } else {
       body += `
         <div class="p-instr"><strong>Choisissez 2 cartes Lean</strong><span>Une seule réponse par équipe : mettez-vous d'accord !</span></div>
-        <div class="p-cards">${DATA.cards.map(c => cardTile(c, { selectable: true })).join("")}</div>
+        <div class="p-cards">${shuffled(crisis.id).map(c => cardTile(c, { selectable: true })).join("")}</div>
         <div class="p-dock">
           <button class="p-btn p-btn-big" id="send-answer" type="button" ${pick.length === 2 && !sending ? "" : "disabled"}>
             ${sending ? "Envoi…" : pick.length === 2 ? "Valider pour l'équipe" : `Choisissez ${2 - pick.length} carte${2 - pick.length > 1 ? "s" : ""}`}

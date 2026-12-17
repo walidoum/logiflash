@@ -193,3 +193,8 @@ button { cursor: pointer; touch-action: manipulation; }
 @media (max-width: 350px) {
   .p-cards { grid-template-columns: 1fr; }
 }
+
+/* Cartes neutres : pas de couleur ni de catégorie, pour ne pas trahir les paires */
+.p-card { --cc: #38bdf8; --cbg: rgba(56, 189, 248, 0.14); }
+.p-card-icon { color: #cbd5e1; }
+.p-card.on .p-card-icon { color: var(--cc); }

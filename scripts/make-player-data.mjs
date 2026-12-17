@@ -11,7 +11,7 @@ const D = box.window.LOGIFLASH_DATA;
 
 const out = {
   categories: Object.fromEntries(Object.entries(D.categories).map(([k, c]) => [k, { label: c.label, color: c.color, bg: c.bg }])),
-  cards: D.cards.map(c => ({ id: c.id, code: c.code, title: c.title, categoryKey: c.categoryKey, categoryBadge: c.categoryBadge, memo: c.memo, definition: c.definition, icon: c.icon })),
+  cards: D.cards.map(c => ({ id: c.id, title: c.title, memo: c.memo, definition: c.definition, icon: c.icon })),
   crises: D.crises.map(c => ({
     id: c.id, shortTitle: c.shortTitle, title: c.title, subtitle: c.subtitle, pitch: c.pitch,
     image: c.image.replace(/assets\/(.+)\.png.*$/, "assets/mini_$1.jpg")
