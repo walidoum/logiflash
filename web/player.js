@@ -76,7 +76,7 @@
         <p class="p-muted">Votre équipe choisit les 2 bonnes cartes Lean pour sauver l'entrepôt du rush de Noël.</p>
         <form id="join-form" class="p-form" novalidate>
           <label class="p-label" for="name-input">Votre prénom</label>
-          <input id="name-input" class="p-input" maxlength="20" autocomplete="given-name" enterkeyhint="done" placeholder="Ex. Léa" value="${esc(name)}" />
+          <input id="name-input" class="p-input" maxlength="20" autocomplete="given-name" enterkeyhint="done" placeholder="Ex. Sylvie" value="${esc(name)}" />
           <span class="p-label">Votre équipe</span>
           <div class="p-teams" role="radiogroup" aria-label="Équipe">
             ${DATA.teams.map(t => {
