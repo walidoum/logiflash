@@ -218,7 +218,17 @@
     ensureSession().catch(err => { $("#join-net").innerHTML = `<span class="bad">${esc(err.message)}</span>`; });
   }
 
-  window.LF_HOST = { changed, onReveal, resetAnswers, renderAnswers, refreshTeams };
+  async function newGame() {
+    // Prévient les téléphones de l'ancienne partie, puis crée un nouveau code / QR.
+    try { if (session) await NET.rpc("lf_host_sync", { p_code: session.code, p_token: session.token, p_state: { ...publicState(), crisis: null, open: false, end: false, closed: true } }); } catch {}
+    players = []; answers = [];
+    $("#join-qr").innerHTML = "";
+    $("#join-code").textContent = "····";
+    const d = $("#join-dialog"); if (!d.open) d.showModal();
+    try { await newSession(); lastPushed = ""; await sync(); } catch (err) { $("#join-net").innerHTML = `<span class="bad">${esc(err.message)}</span>`; }
+  }
+
+  window.LF_HOST = { changed, onReveal, resetAnswers, renderAnswers, refreshTeams, newGame };
 
   $("#btn-open-join").addEventListener("click", openJoin);
   refreshAll();

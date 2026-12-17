@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LOGIFLASH 2026 : Opération Sauvetage Lean</title>
   <link rel="stylesheet" href="styles.css?v=3" />
-  <link rel="stylesheet" href="host-net.css?v=1" />
+  <link rel="stylesheet" href="host-net.css?v=2" />
 </head>
 <body>
   <div class="app-shell">
@@ -51,8 +51,9 @@
         <button class="icon-btn" id="btn-fullscreen" type="button" title="Mode plein écran vidéoprojecteur (touche F)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
         </button>
-        <button class="icon-btn" id="btn-reset-all" type="button" title="Réinitialiser la partie (crises et scores)">
+        <button class="join-btn restart-btn" id="btn-reset-all" type="button" title="Recommencer la partie">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          <span>Recommencer</span>
         </button>
       </div>
     </header>
@@ -294,6 +295,7 @@
 
         <div class="podium-actions">
           <button type="button" class="btn-secondary" id="btn-more-confetti">Relancer les confettis</button>
+          <button type="button" class="btn-secondary" id="btn-podium-restart">🔄 Recommencer la partie</button>
           <button type="button" class="btn-reveal" data-close-dialog="podium-dialog">Retour au jeu</button>
         </div>
       </div>
@@ -310,6 +312,28 @@
         <button type="button" class="modal-close" data-close-dialog="card-zoom-dialog" aria-label="Fermer">&times;</button>
       </header>
       <div class="modal-body card-zoom-body" id="card-zoom-body"></div>
+    </div>
+  </dialog>
+
+  <!-- MODAL 4: RECOMMENCER -->
+  <dialog id="restart-dialog" class="modal-dialog restart-dialog" aria-labelledby="restart-title">
+    <div class="modal-shell">
+      <header class="modal-header">
+        <h2 id="restart-title">Recommencer la partie</h2>
+        <button type="button" class="modal-close" data-close-dialog="restart-dialog" aria-label="Fermer">&times;</button>
+      </header>
+      <div class="modal-body restart-body">
+        <p>Les 4 crises, les scores, les réponses et le minuteur repartent de zéro.</p>
+        <button type="button" class="restart-choice" id="btn-restart-same">
+          <strong>Rejouer avec les mêmes équipes</strong>
+          <span>Les téléphones restent connectés, même QR code. Idéal pour refaire un tour.</span>
+        </button>
+        <button type="button" class="restart-choice" id="btn-restart-new">
+          <strong>Nouvelle partie, nouveau QR code</strong>
+          <span>Tout le monde doit rescanner. Pour une autre classe ou un autre groupe.</span>
+        </button>
+        <button type="button" class="btn-secondary" data-close-dialog="restart-dialog">Annuler</button>
+      </div>
     </div>
   </dialog>
 
@@ -350,7 +374,7 @@
   <script src="vendor/qrcode.js?v=1"></script>
   <script src="net.js?v=1"></script>
   <script src="data.js?v=3"></script>
-  <script src="app.js?v=4"></script>
-  <script src="host-net.js?v=1"></script>
+  <script src="app.js?v=5"></script>
+  <script src="host-net.js?v=2"></script>
 </body>
 </html>

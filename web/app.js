@@ -735,12 +735,13 @@
       }
     });
 
-    $("#btn-reset-all").addEventListener("click", () => {
-      if (!window.confirm("Réinitialiser les 4 crises résolues, le minuteur et tous les scores des équipes ?")) {
-        return;
-      }
+    function restartGame(newCode) {
+      const names = state.teams.map(t => t.name);
+      const muted = state.muted;
       state = defaultState();
-      window.LF_HOST?.resetAnswers();
+      state.muted = muted;
+      if (!newCode) state.teams.forEach((t, i) => { t.name = names[i] || t.name; }); // mêmes équipes : on garde les noms
+      $$("dialog").forEach(d => d.open && d.close());
       saveState();
       resetTimer(120);
       updateMuteUI();
@@ -748,8 +749,15 @@
       renderCrisisPills();
       renderActiveCrisis();
       renderTeams();
+      if (newCode) window.LF_HOST?.newGame();
+      else window.LF_HOST?.resetAnswers();
       SFX.click();
-    });
+    }
+    const openRestart = () => $("#restart-dialog").showModal();
+    $("#btn-reset-all").addEventListener("click", openRestart);
+    $("#btn-podium-restart").addEventListener("click", openRestart);
+    $("#btn-restart-same").addEventListener("click", () => restartGame(false));
+    $("#btn-restart-new").addEventListener("click", () => restartGame(true));
 
     $("#btn-prev-crisis").addEventListener("click", () => selectCrisis(state.currentCrisisIdx - 1));
     $("#btn-next-crisis").addEventListener("click", () => selectCrisis(state.currentCrisisIdx + 1));

@@ -56,3 +56,12 @@
 .ta-pts.plus { color: #34d399; }
 
 @media (max-width: 860px) { .join-body { grid-template-columns: 1fr; } }
+
+.restart-btn { border-color: rgba(148, 163, 184, 0.35); background: rgba(148, 163, 184, 0.1); color: #e2e8f0; }
+.restart-dialog { width: min(560px, 94vw); }
+.restart-body { display: flex; flex-direction: column; gap: 12px; }
+.restart-body p { margin: 0 0 4px; color: var(--text-secondary); }
+.restart-choice { display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 16px 18px; border-radius: 14px; background: var(--bg-card); border: 1.5px solid var(--border-strong); color: var(--text-primary); cursor: pointer; font: inherit; }
+.restart-choice:hover { border-color: #06b6d4; background: var(--bg-card-hover); }
+.restart-choice strong { font-size: 17px; }
+.restart-choice span { font-size: 14px; color: var(--text-muted); }

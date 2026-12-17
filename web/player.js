@@ -21,6 +21,7 @@
   let sending = false;
   let joinTeam = me ? me.team : null;
   let pollTimer = null;
+  let polling = true;
   let failures = 0;
   let stateAt = 0;
   let draftName = null;
@@ -163,6 +164,10 @@
     const crisis = DATA.crises.find(c => c.id === st.crisis);
     const mates = `<footer class="p-mates"><span>Votre équipe (${srv.mates.length})</span> ${srv.mates.map(esc).join(" · ")}</footer>`;
 
+    if (st.closed) {
+      app.innerHTML = `<div class="p-join">${logo()}<h1 class="p-h1">Partie terminée</h1><p class="p-muted">L'animateur a lancé une nouvelle partie. Scannez le nouveau QR code affiché à l'écran.</p></div>`;
+      polling = false; clearTimeout(pollTimer); return;
+    }
     if (st.end) { app.innerHTML = header() + renderEnd(st) + mates; bindCommon(); return; }
     if (!crisis) {
       app.innerHTML = header() + `<main class="p-main"><div class="p-wait"><div class="p-spinner"></div><h2>Vous êtes dans l'équipe !</h2><p class="p-muted">Regardez l'écran : la première crise arrive.</p></div></main>` + mates;
@@ -305,7 +310,8 @@
     clearTimeout(pollTimer);
     const base = document.hidden ? 8000 : 2000;
     const delay = Math.min(10000, base * Math.pow(1.6, Math.min(failures, 4))) + Math.random() * 600;
-    pollTimer = setTimeout(async () => { await poll(); loop(); }, delay);
+    if (!polling) return;
+    pollTimer = setTimeout(async () => { await poll(); if (polling) loop(); }, delay);
   }
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { poll(true); loop(); } });
 
